@@ -14,6 +14,8 @@ function onOpen() {
     SpreadsheetApp.getUi()
       .createMenu('Portal Karang Taruna')
       .addItem('Setup / Migrasi Database Aman', 'setupDatabase')
+      .addSeparator()
+      .addItem('Impor Data dari Spreadsheet Lama (v1.9 -> v2.1)', 'importDariSpreadsheetLamaPrompt')
       .addToUi();
   } catch (e) {
     // Abaikan jika dipanggil di luar konteks UI Spreadsheet
@@ -293,5 +295,192 @@ function formatHeaderRow_(sheet, colCount) {
   range.setFontColor('#FFFFFF');
   range.setFontWeight('bold');
   sheet.setFrozenRows(1);
+}
+
+// ============================================================================
+// ALAT MIGRASI AMAN: IMPOR DATA DARI SPREADSHEET LAMA (v1.9 -> v2.1)
+// ============================================================================
+
+function extractSpreadsheetId_(rawInput) {
+  var s = String(rawInput || '').trim();
+  if (!s) return '';
+  var match = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9\-_]+)/);
+  if (match && match[1]) return match[1];
+  return s;
+}
+
+function importDariSpreadsheetLamaPrompt() {
+  var ui = SpreadsheetApp.getUi();
+  var resp = ui.prompt(
+    'Impor Data dari Spreadsheet Lama (v1.9 -> v2.1)',
+    'Tempelkan Link URL atau ID Google Sheets LAMA (Spreadsheet 1) yang berisi data asli Anda.\n\n' +
+    'Catatan Aman:\n' +
+    '- Spreadsheet 1 HANYA dibaca (tidak diubah/dihapus).\n' +
+    '- Data dummy di Spreadsheet 2 akan diganti dengan data asli dari Spreadsheet 1.\n' +
+    '- No. HP, PIN, dan Tanggal dikunci aman agar tidak rusak.',
+    ui.ButtonSet.OK_CANCEL
+  );
+  if (resp.getSelectedButton() !== ui.Button.OK) return;
+
+  var raw = String(resp.getResponseText() || '').trim();
+  if (!raw) {
+    ui.alert('Link / ID Spreadsheet Lama tidak boleh kosong.');
+    return;
+  }
+
+  try {
+    var result = importDariSpreadsheetLamaById(raw);
+    ui.alert(
+      'Migrasi Data Berhasil!',
+      result.message + '\n\nRingkasan per Sheet:\n- ' + result.details.join('\n- '),
+      ui.ButtonSet.OK
+    );
+  } catch (err) {
+    ui.alert('Gagal Impor Data', (err && err.message) ? err.message : String(err), ui.ButtonSet.OK);
+  }
+}
+
+function importDariSpreadsheetLamaById(sourceUrlOrId) {
+  var targetSs = SpreadsheetApp.getActiveSpreadsheet();
+  if (!targetSs) throw new Error('Spreadsheet tujuan (aktif) tidak ditemukan.');
+
+  var oldId = extractSpreadsheetId_(sourceUrlOrId);
+  if (!oldId) throw new Error('Link URL atau ID Spreadsheet Lama tidak valid.');
+  if (oldId === targetSs.getId()) {
+    throw new Error('ID Spreadsheet Lama sama dengan Spreadsheet aktif saat ini! Masukkan link Spreadsheet 1 (yang lama).');
+  }
+
+  // Pastikan struktur 18 sheet v2.1 siap di Spreadsheet 2
+  setupDatabase();
+
+  var oldSs = null;
+  try {
+    oldSs = SpreadsheetApp.openById(oldId);
+  } catch (eOpen) {
+    throw new Error('Tidak dapat membuka Spreadsheet Lama (ID: ' + oldId + '). Pastikan akun Google Anda memiliki akses Lihat/Edit ke Spreadsheet 1.');
+  }
+
+  // Safety Net: Backup darurat kondisi Spreadsheet 2 ke Drive sebelum menimpa
+  var snapNote = '';
+  try {
+    if (typeof saveBackupToDrive_ === 'function') {
+      var snap = saveBackupToDrive_('PRE_MIGRASI', 'Migrasi Spreadsheet Lama');
+      snapNote = ' (Backup darurat Spreadsheet 2 tersimpan: ' + snap.fileName + ')';
+    }
+  } catch (eSnap) {}
+
+  var sheetsToImport = [
+    'Anggota', 'Event', 'AbsensiEvent', 'ProdukUsaha', 'TransaksiUsaha',
+    'IdeKegiatan', 'VoteIde', 'KasOrganisasi', 'LogPoin', 'Arisan',
+    'SetorKonten', 'TugasKatar', 'PenyerahanTugas', 'MasterCustomer', 'MasterSupplier'
+  ];
+
+  var details = [];
+  var totalImportedRows = 0;
+
+  // 1. Smart Merge tab Pengaturan (pertahankan kunci baru v2.1 seperti BACKUP_* & LOG_AKTIVITAS_*)
+  var oldPeng = oldSs.getSheetByName('Pengaturan');
+  var newPeng = targetSs.getSheetByName('Pengaturan');
+  if (oldPeng && newPeng && oldPeng.getLastRow() > 1) {
+    var oldPengRows = oldPeng.getRange(2, 1, oldPeng.getLastRow() - 1, Math.min(3, oldPeng.getLastColumn())).getDisplayValues();
+    var newPengRows = newPeng.getLastRow() > 1
+      ? newPeng.getRange(2, 1, newPeng.getLastRow() - 1, Math.min(3, newPeng.getLastColumn())).getDisplayValues()
+      : [];
+    var newKeyRowMap = {};
+    for (var np = 0; np < newPengRows.length; np++) {
+      var kNew = String(newPengRows[np][0] || '').trim();
+      if (kNew) newKeyRowMap[kNew] = np + 2;
+    }
+    var updatedKeys = 0;
+    for (var op = 0; op < oldPengRows.length; op++) {
+      var kOld = String(oldPengRows[op][0] || '').trim();
+      var vOld = oldPengRows[op].length > 1 ? oldPengRows[op][1] : '';
+      var ketOld = oldPengRows[op].length > 2 ? oldPengRows[op][2] : 'Diimpor dari Spreadsheet lama';
+      if (!kOld) continue;
+      if (newKeyRowMap[kOld]) {
+        newPeng.getRange(newKeyRowMap[kOld], 2).setNumberFormat('@').setValue(vOld);
+      } else {
+        newPeng.appendRow([kOld, vOld, ketOld]);
+      }
+      updatedKeys++;
+    }
+    details.push('Pengaturan: ' + updatedKeys + ' pengaturan digabungkan (kunci v2.1 tetap utuh)');
+  }
+
+  // 2. Impor seluruh sheet data (read-only dari Spreadsheet 1 via getDisplayValues)
+  for (var i = 0; i < sheetsToImport.length; i++) {
+    var name = sheetsToImport[i];
+    var srcSheet = oldSs.getSheetByName(name);
+    var dstSheet = targetSs.getSheetByName(name);
+    if (!srcSheet || !dstSheet) {
+      if (!srcSheet && (name === 'MasterCustomer' || name === 'MasterSupplier')) {
+        details.push(name + ': belum ada di Spreadsheet lama (pakai tab baru v2.1)');
+      }
+      continue;
+    }
+
+    var srcLastRow = srcSheet.getLastRow();
+    var srcLastCol = srcSheet.getLastColumn();
+    var dstCols = dstSheet.getLastColumn();
+
+    if (srcLastRow <= 1 || srcLastCol === 0) {
+      details.push(name + ': kosong di Spreadsheet lama (dilewati)');
+      continue;
+    }
+
+    var srcData = srcSheet.getRange(2, 1, srcLastRow - 1, srcLastCol).getDisplayValues();
+    var normalized = [];
+    for (var r = 0; r < srcData.length; r++) {
+      var row = srcData[r].slice(0, dstCols);
+      // Lewati baris yang seluruh selnya kosong
+      var hasVal = false;
+      for (var c = 0; c < row.length; c++) {
+        if (String(row[c] || '').trim() !== '') { hasVal = true; break; }
+      }
+      if (!hasVal) continue;
+      while (row.length < dstCols) row.push('');
+      normalized.push(row);
+    }
+
+    // Bersihkan baris data dummy di Spreadsheet 2 (header baris 1 tetap utuh!)
+    var dstLastRow = dstSheet.getLastRow();
+    if (dstLastRow > 1) {
+      dstSheet.getRange(2, 1, dstLastRow - 1, dstCols).clearContent();
+    }
+
+    // Kunci format teks (@) pada kolom sensitif sebelum menulis agar nol depan tidak hilang
+    if (name === 'Anggota') {
+      dstSheet.getRange('C:D').setNumberFormat('@');
+      dstSheet.getRange('K:K').setNumberFormat('@');
+    } else if (name === 'MasterCustomer') {
+      dstSheet.getRange('C:C').setNumberFormat('@');
+    } else if (name === 'MasterSupplier') {
+      dstSheet.getRange('D:D').setNumberFormat('@');
+    }
+
+    if (normalized.length > 0) {
+      dstSheet.getRange(2, 1, normalized.length, dstCols).setValues(normalized);
+      totalImportedRows += normalized.length;
+    }
+    details.push(name + ': ' + normalized.length + ' baris berhasil dipindahkan');
+  }
+
+  // Pastikan seluruh header & kunci v2.1 rapi pasca migrasi
+  setupDatabase();
+  SpreadsheetApp.flush();
+
+  try {
+    if (typeof writeActivityLog_ === 'function') {
+      writeActivityLog_('SYSTEM', 'Migrasi Spreadsheet', 'Pengaturan & Sistem', 'MIGRASI_SPREADSHEET', oldId, oldSs.getName(), 'Impor ' + totalImportedRows + ' baris dari Spreadsheet lama "' + oldSs.getName() + '".');
+      SpreadsheetApp.flush();
+    }
+  } catch (eLog) {}
+
+  return {
+    success: true,
+    totalImportedRows: totalImportedRows,
+    message: 'Berhasil memindahkan total ' + totalImportedRows + ' baris data dari "' + oldSs.getName() + '" ke Spreadsheet ini!' + snapNote,
+    details: details
+  };
 }
 

@@ -11,4 +11,4 @@
 ---
 
 ## Status Saat Ini
-- **Antrean Revisi:** Kosong — Revisi Portal v2.1 (Menu Log Aktivitas, Perubahan Anggota, Login/Logout + Info Perangkat, & Auto/Manual Delete khusus Admin) telah selesai diterapkan dan disinkronkan ke `prd.md`.
+- **Antrean Revisi:** Kosong — Alat Migrasi Aman Spreadsheet Lama (`importDariSpreadsheetLamaPrompt` di `setup.gs`) telah diterapkan dan disinkronkan ke `prd.md`.

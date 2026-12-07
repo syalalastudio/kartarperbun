@@ -150,6 +150,8 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - Donatur & Event (`Masuk` kategori `Donatur`/`Donasi`/`Pemasukan Event`), Wirausaha Anggota (`Masuk` kategori `Wirausaha Anggota`/`Profit Usaha & Affiliate`), Iuran bulan berjalan (`Masuk` kategori diawali `iuran`).
 
 ## 4. Log Pembaruan Resmi
+- **2026-12-08 — Alat Migrasi Aman Spreadsheet Lama (`setup.gs`):**
+  - Menambahkan menu Google Sheets **`Portal Karang Taruna -> Impor Data dari Spreadsheet Lama (v1.9 -> v2.1)`** (`importDariSpreadsheetLamaPrompt` & `importDariSpreadsheetLamaById`) yang membaca Spreadsheet 1 secara *read-only* via `getDisplayValues()`, mengunci format teks `@` pada `NoHp`/`Pin`/`TanggalLahir`, melakukan *smart-merge* `Pengaturan`, menyesuaikan jumlah kolom baru v2.1 otomatis, dan membuat backup darurat sebelum menimpa Spreadsheet 2.
 - **2026-12-08 — Hybrid Deployment GitHub + Vercel (`https://kartarperbun.vercel.app`):**
   - Menambahkan `doPost(e)` ber-allowlist di `code.gs` & dual-mode `callServer()` di `js.html` agar 100% kompatibel berjalan native di Google Apps Script maupun di domain Vercel tanpa banner Google.
   - Menambahkan `build.js`, `api/rpc.js` (Serverless Proxy via `GAS_WEBAPP_URL`), `package.json` (Node 26.x), `vercel.json` (security headers), & `.gitignore`.
