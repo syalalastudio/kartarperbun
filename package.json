@@ -1,0 +1,12 @@
+{
+  "name": "kartarperbun",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Portal Karang Taruna Kavling Permata Bunda (RT 15 RW 25) - Hybrid Vercel + Google Apps Script",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "engines": {
+    "node": "20.x"
+  }
+}

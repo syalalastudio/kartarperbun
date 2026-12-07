@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karang Taruna Kavling Permata Bunda - RT 15 RW 25</title>
+  <?!= include('css'); ?>
+</head>
+<body>
+
+  <!-- ================= GERBANG LOGIN / DAFTAR WAJIB DI AWAL ================= -->
+  <div id="authGateScreen" class="auth-gate">
+    <div class="auth-gate-card">
+      <div class="login-brand-box">
+        <img id="loginLogo" class="login-logo" alt="Logo Login Karang Taruna">
+        <div id="loginOrgName" class="login-org-name">Karang Taruna Kavling Permata Bunda</div>
+        <div id="loginOrgSub" class="login-org-sub">RT 15 RW 25</div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="authTabMasuk" class="auth-tab-btn active" onclick="switchAuthTab('masuk')">Masuk Anggota</button>
+        <button id="authTabDaftar" class="auth-tab-btn" onclick="switchAuthTab('daftar')">Daftar Anggota Baru</button>
+      </div>
+
+      <!-- Pane 1: Masuk -->
+      <div id="authPaneMasuk">
+        <div class="form-group">
+          <label class="form-label">Nomor HP atau ID Anggota</label>
+          <input id="loginIdent" class="input" type="text" placeholder="Contoh: 081234567890 atau AGT-202612-001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">PIN Keamanan</label>
+          <div class="password-wrap">
+            <input id="loginPin" class="input" type="password" placeholder="Masukkan PIN 4-6 digit" onkeydown="if(event.key==='Enter')submitLogin()">
+            <button type="button" class="eye-toggle-btn" aria-label="Lihat atau sembunyikan PIN" onclick="togglePinVisibility('loginPin', this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button id="btnDoLogin" class="btn btn-primary" style="width:100%;padding:11px;margin-top:4px;" onclick="submitLogin()">Masuk ke Dashboard</button>
+        <p style="font-size:11px;color:var(--text-light);text-align:center;margin-top:12px;">
+          Belum punya akun? Klik tab <strong>Daftar Anggota Baru</strong> di atas (menunggu ACC Pengurus).
+        </p>
+      </div>
+
+      <!-- Pane 2: Daftar Anggota Baru -->
+      <div id="authPaneDaftar" class="hidden">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input id="regNama" class="input" type="text" placeholder="Nama lengkap Anda">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Nomor HP (WhatsApp)</label>
+            <input id="regHp" class="input" type="text" placeholder="0812...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Buat PIN Login (4-6 digit)</label>
+            <div class="password-wrap">
+              <input id="regPin" class="input" type="password" placeholder="Minimal 4 digit">
+              <button type="button" class="eye-toggle-btn" aria-label="Lihat atau sembunyikan PIN" onclick="togglePinVisibility('regPin', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Blok Rumah / Minat Divisi</label>
+          <input id="regJabatan" class="input" type="text" placeholder="Contoh: Blok B2 / Tim Affiliator TikTok">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Tanggal Lahir</label>
+            <input id="regTglLahir" class="input" type="date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alamat Email</label>
+            <input id="regEmail" class="input" type="email" placeholder="nama@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alamat Lengkap</label>
+          <input id="regAlamat" class="input" type="text" placeholder="Kavling Permata Bunda Blok ... RT 15 RW 25">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Instagram</label>
+            <input id="regIg" class="input" type="text" placeholder="@username_ig">
+          </div>
+          <div class="form-group">
+            <label class="form-label">TikTok</label>
+            <input id="regTiktok" class="input" type="text" placeholder="@username_tiktok">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">YouTube</label>
+            <input id="regYt" class="input" type="text" placeholder="Nama / Link Channel YT">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Facebook</label>
+            <input id="regFb" class="input" type="text" placeholder="Nama / Link Akun FB">
+          </div>
+        </div>
+        <div class="photo-upload-box" style="padding:10px;">
+          <div id="regPhotoPreview"><span class="avatar-circle avatar-md">FT</span></div>
+          <div style="flex:1;min-width:0;">
+            <label class="form-label">Foto Profil (Opsional)</label>
+            <input id="regPhotoFile" type="file" accept="image/*" style="font-size:11px;max-width:100%;" onchange="handleRegPhotoPick(this)">
+          </div>
+        </div>
+        <button id="btnDoRegister" class="btn btn-gold" style="width:100%;padding:11px;" onclick="submitSelfRegister()">Kirim Pendaftaran (Tunggu ACC)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APLIKASI UTAMA (TERBUKA SETELAH LOGIN) ================= -->
+  <div id="appShell" class="hidden">
+
+  <!-- ================= TOP NAVBAR & LOGO ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="navigateTo('beranda')">
+        <img id="navbarLogo" class="brand-logo" alt="Logo Karang Taruna">
+        <div class="brand-text">
+          <div id="brandTitle" class="brand-title">Karang Taruna Kavling Permata Bunda</div>
+          <div id="brandSub" class="brand-sub">RT 15 RW 25</div>
+        </div>
+      </div>
+
+      <nav class="nav-main" aria-label="Menu Utama">
+        <button class="nav-btn active" data-view="beranda" onclick="navigateTo('beranda')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          Beranda
+        </button>
+        <button class="nav-btn" data-view="event" onclick="navigateTo('event')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Event
+        </button>
+        <button class="nav-btn" data-view="usaha" onclick="navigateTo('usaha')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Usaha &amp; Affiliate
+        </button>
+        <button class="nav-btn" data-view="peringkat" onclick="navigateTo('peringkat')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M17 5h2a2 2 0 0 1 0 4h-2M7 5H5a2 2 0 0 0 0 4h2"/></svg>
+          Peringkat
+        </button>
+      </nav>
+
+      <div class="nav-right">
+        <button id="btnAuthAction" class="btn-login-pill" onclick="handleAuthButton()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span id="authBtnLabel">Masuk</span>
+        </button>
+
+        <button id="btnMoreMenu" class="btn-more" onclick="toggleMoreMenu(event)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span>Lainnya</span>
+        </button>
+
+        <div id="moreDropdown" class="more-dropdown">
+          <button class="more-item" data-view="konten" onclick="navigateTo('konten')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            Setor Konten &amp; Tugas
+          </button>
+          <button class="more-item" data-view="poin" onclick="navigateTo('poin')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Panduan &amp; Riwayat Poin
+          </button>
+          <button class="more-item" data-view="ide" onclick="navigateTo('ide')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2h6c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+            Ide &amp; Voting Kegiatan
+          </button>
+          <button class="more-item" data-view="kas" onclick="navigateTo('kas')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            Kas Anggota &amp; Arisan
+          </button>
+          <button class="more-item" onclick="openKasViewTab('donatur')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            Dana Masuk Donatur &amp; Event
+          </button>
+          <button class="more-item" onclick="openKasViewTab('wirausaha')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Dana Wirausaha Anggota
+          </button>
+          <button class="more-item" data-view="laporan" onclick="navigateTo('laporan')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Laporan PDF &amp; Share WA
+          </button>
+          <button id="menuProfilePhotoBtn" class="more-item hidden" onclick="openProfilePhotoModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+            Profil, Biodata &amp; Foto Saya
+          </button>
+          <button id="menuAnggotaBtn" class="more-item hidden" data-view="anggota" onclick="navigateTo('anggota')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Kelola Anggota
+          </button>
+          <button id="menuPengaturanBtn" class="more-item hidden" data-view="pengaturan" onclick="navigateTo('pengaturan')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Pengaturan Organisasi
+          </button>
+          <button id="menuBackupBtn" class="more-item hidden" data-view="backup" onclick="navigateTo('backup')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            Backup, Restore &amp; Keamanan
+          </button>
+          <button id="menuAktivitasBtn" class="more-item hidden" data-view="aktivitas" onclick="navigateTo('aktivitas')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Log Aktivitas &amp; Perubahan
+          </button>
+          <button class="more-item" data-view="about" onclick="navigateTo('about')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            About Us
+          </button>
+          <div class="more-divider"></div>
+          <button class="more-item" onclick="refreshCurrentView()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh Data Server
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigasi Cepat Khusus Ponsel -->
+    <div class="mobile-nav-strip">
+      <button class="nav-btn active" data-view="beranda" onclick="navigateTo('beranda')">Beranda</button>
+      <button class="nav-btn" data-view="event" onclick="navigateTo('event')">Event</button>
+      <button class="nav-btn" data-view="usaha" onclick="navigateTo('usaha')">Usaha</button>
+      <button class="nav-btn" data-view="peringkat" onclick="navigateTo('peringkat')">Peringkat</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================= VIEW 1: BERANDA DASHBOARD ================= -->
+    <section id="view-beranda" class="view-section">
+      <div class="hero-banner">
+        <div class="hero-identity">
+          <img id="heroLogo" class="hero-logo" alt="Logo Dashboard Karang Taruna">
+          <div>
+            <h2 id="heroOrgName">Karang Taruna Kavling Permata Bunda</h2>
+            <p id="heroOrgSub">RT 15 RW 25 — Portal Event, Affiliator, Toko Online &amp; Prestasi Pemuda</p>
+          </div>
+        </div>
+        <div id="heroUserBox" class="user-pill-card">
+          <div class="user-pill-label">Status Akses</div>
+          <div class="user-pill-name">Pengunjung / Warga</div>
+          <div class="user-pill-meta">Masuk dengan No. HP &amp; PIN untuk ikut event, setor affiliate, dan kumpulkan poin.</div>
+        </div>
+      </div>
+
+      <div id="homeNotifPanel" style="margin-bottom:16px;"></div>
+
+      <div class="metrics-grid">
+        <div class="metric-card" onclick="navigateTo('event')">
+          <div class="metric-top">
+            <span class="metric-label">Event Aktif</span>
+            <span class="metric-icon gold">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+          </div>
+          <div id="mEventCount" class="metric-value">-</div>
+          <div id="mEventSub" class="metric-sub">Memuat jadwal...</div>
+        </div>
+
+        <div class="metric-card" onclick="navigateTo('usaha')">
+          <div class="metric-top">
+            <span class="metric-label">Profit Usaha &amp; Affiliate</span>
+            <span class="metric-icon emerald">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </span>
+          </div>
+          <div id="mTotalProfit" class="metric-value">-</div>
+          <div id="mTotalOmzet" class="metric-sub">Total omzet terverifikasi</div>
+        </div>
+
+        <div class="metric-card" onclick="navigateTo('kas')">
+          <div class="metric-top">
+            <span class="metric-label">Saldo Kas Organisasi</span>
+            <span class="metric-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+            </span>
+          </div>
+          <div id="mSaldoKas" class="metric-value">-</div>
+          <div class="metric-sub">Transparansi kas real-time</div>
+        </div>
+
+        <div class="metric-card" onclick="navigateTo('peringkat')">
+          <div class="metric-top">
+            <span class="metric-label">Anggota Aktif</span>
+            <span class="metric-icon gold">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </span>
+          </div>
+          <div id="mMemberCount" class="metric-value">-</div>
+          <div id="mPendingVerify" class="metric-sub">Klik untuk lihat peringkat</div>
+        </div>
+      </div>
+
+      <div class="quick-action-strip">
+        <button class="btn btn-gold btn-sm" onclick="navigateTo('konten')">+ Setor Konten Video &amp; Tugas</button>
+        <button class="btn btn-primary btn-sm" onclick="navigateTo('usaha')">+ Setor Affiliate / Marketplace / AdSense</button>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('kas')">Kas Anggota &amp; Arisan</button>
+        <button class="btn btn-outline btn-sm" onclick="openKasViewTab('donatur')">Dana Donatur &amp; Event</button>
+        <button class="btn btn-outline btn-sm" onclick="openKasViewTab('wirausaha')">Dana Wirausaha Anggota</button>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('laporan')">Laporan PDF &amp; WA</button>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('poin')">Cara Dapat Poin</button>
+      </div>
+
+      <!-- Podium Leaderboard Langsung di Beranda -->
+      <div class="card">
+        <div class="card-title">
+          <span>Leaderboard Anggota Karang Taruna</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="navigateTo('poin')">Cara Hitung Poin</button>
+            <button class="btn btn-primary btn-sm" onclick="navigateTo('peringkat')">Rincian Lengkap</button>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" data-homeranktab="teraktif" onclick="switchRankTab('teraktif')">Keaktifan Terbanyak</button>
+          <button class="tab-btn" data-homeranktab="profitTertinggi" onclick="switchRankTab('profitTertinggi')">Pendapatan Terbanyak</button>
+          <button class="tab-btn" data-homeranktab="terbaik" onclick="switchRankTab('terbaik')">Terbaik (Gabungan)</button>
+        </div>
+        <div id="homeLeaderboardPodium" class="podium-stage" style="margin-bottom:0;">
+          <div class="empty-state" style="color:#CBD5E1;">Memuat podium leaderboard...</div>
+        </div>
+      </div>
+
+      <!-- Share Link Medsos Resmi Karang Taruna -->
+      <div class="card">
+        <div class="card-title">
+          <span>Share Link Media Sosial &amp; Toko Resmi Karang Taruna</span>
+          <span class="badge badge-gold">Ajak Warga Follow &amp; Belanja</span>
+        </div>
+        <div id="homeSocialShareGrid" class="social-share-grid"></div>
+      </div>
+
+      <div class="cards-grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>Agenda Event Terdekat / Di-Pin</span>
+            <button class="btn btn-outline btn-sm" onclick="navigateTo('event')">Semua Event</button>
+          </div>
+          <div id="homeNextEvent">
+            <div class="empty-state">Memuat agenda event...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Usaha &amp; Affiliate Unggulan</span>
+            <button class="btn btn-outline btn-sm" onclick="navigateTo('usaha')">Buka Etalase</button>
+          </div>
+          <div id="homeFeaturedProduk">
+            <div class="empty-state">Memuat produk unggulan...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Performa Profit per Media Sosial</span>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('usaha')">Buka Usaha</button>
+        </div>
+        <div id="homePlatformBars">
+          <div class="empty-state">Memuat data performa platform...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: EVENT & ABSENSI ================= -->
+    <section id="view-event" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Manajemen Event &amp; Kegiatan</h1>
+          <p class="section-subtitle">Daftar kegiatan kepemudaan, pelatihan konten, dan absensi berpoin.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh</button>
+          <button id="btnAddEvent" class="btn btn-primary hidden" onclick="openEventModal()">+ Tambah Event</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="evSearch" class="input" type="text" placeholder="Cari judul atau lokasi event..." oninput="debounceFetch('event')">
+        <select id="evKategori" class="select" onchange="fetchEvents(1)">
+          <option value="Semua">Semua Kategori</option>
+          <option value="Pelatihan Digital">Pelatihan Digital</option>
+          <option value="Olahraga & E-Sport">Olahraga &amp; E-Sport</option>
+          <option value="Sosial">Sosial</option>
+          <option value="Konten & Live">Konten &amp; Live</option>
+          <option value="Rapat">Rapat</option>
+        </select>
+        <select id="evStatus" class="select" onchange="fetchEvents(1)">
+          <option value="Semua">Semua Status</option>
+          <option value="Akan Datang">Akan Datang</option>
+          <option value="Berlangsung">Berlangsung</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+      </div>
+
+      <div id="eventListContainer" class="cards-grid-3"></div>
+      <div id="eventPagination" class="pagination"></div>
+    </section>
+
+    <!-- ================= VIEW 3: USAHA ONLINE, AFFILIATOR & DATA MASTER ================= -->
+    <section id="view-usaha" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Usaha Online, Affiliate &amp; Data Master</h1>
+          <p class="section-subtitle">Etalase, Setor Penjualan, serta Master Barang/Produk, Customer &amp; Supplier yang terhubung langsung.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh</button>
+          <button id="btnSubmitSale" class="btn btn-gold hidden" onclick="openSaleModal()">+ Setor Penjualan / Komisi</button>
+          <button id="btnAddProduk" class="btn btn-primary hidden" onclick="openProdukModal()">+ Tambah Barang / Produk</button>
+          <button id="btnAddCustomer" class="btn btn-emerald hidden" onclick="openCustomerModal()">+ Tambah Customer</button>
+          <button id="btnAddSupplier" class="btn btn-outline hidden" onclick="openSupplierModal()">+ Tambah Supplier</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-usahatab="katalog" onclick="switchUsahaTab('katalog')">Etalase Toko &amp; Affiliate</button>
+        <button id="tabLaporanSaya" class="tab-btn hidden" data-usahatab="transaksi" onclick="switchUsahaTab('transaksi')">Laporan Penjualan</button>
+        <button class="tab-btn" data-usahatab="masterBarang" onclick="switchUsahaTab('masterBarang')">Master Barang / Produk</button>
+        <button class="tab-btn" data-usahatab="masterCustomer" onclick="switchUsahaTab('masterCustomer')">Master Customer</button>
+        <button class="tab-btn" data-usahatab="masterSupplier" onclick="switchUsahaTab('masterSupplier')">Master Supplier</button>
+      </div>
+
+      <div id="usahaKatalogPane">
+        <div class="toolbar">
+          <input id="prodSearch" class="input" type="text" placeholder="Cari produk, SKU, atau supplier..." oninput="debounceFetch('produk')">
+          <select id="prodTipe" class="select" onchange="fetchProduk(1)">
+            <option value="Semua">Semua Program</option>
+            <option value="Toko Online Katar">Toko Online Katar</option>
+            <option value="Marketplace (Shopee/Tokopedia)">Marketplace (Shopee/Tokopedia)</option>
+            <option value="Affiliate Produk">Affiliate Produk</option>
+            <option value="UMKM Anggota">UMKM Anggota</option>
+          </select>
+          <select id="prodKategori" class="select" onchange="fetchProduk(1)">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Kuliner">Kuliner</option>
+            <option value="Fashion">Fashion</option>
+            <option value="Skincare">Skincare</option>
+            <option value="Digital & Jasa">Digital &amp; Jasa</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div id="produkListContainer" class="cards-grid-3"></div>
+        <div id="produkPagination" class="pagination"></div>
+      </div>
+
+      <div id="usahaTransaksiPane" class="hidden">
+        <div class="toolbar">
+          <input id="trxSearch" class="input" type="text" placeholder="Cari ID, anggota, produk, customer, atau supplier..." oninput="debounceFetch('transaksi')">
+          <select id="trxPlatform" class="select" onchange="fetchTransaksi(1)">
+            <option value="Semua">Semua Platform</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Shopee">Shopee</option>
+            <option value="Tokopedia">Tokopedia</option>
+            <option value="YouTube AdSense">YouTube AdSense</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Facebook">Facebook</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <select id="trxStatus" class="select" onchange="fetchTransaksi(1)">
+            <option value="Semua">Semua Status</option>
+            <option value="Menunggu ACC">Menunggu ACC</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID &amp; Tanggal</th>
+                <th>Anggota &amp; Medsos</th>
+                <th>Produk, Customer &amp; Supplier</th>
+                <th>Omzet &amp; Profit</th>
+                <th>Bagi Hasil</th>
+                <th>Status &amp; Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="trxTableBody"></tbody>
+          </table>
+        </div>
+        <div id="trxPagination" class="pagination"></div>
+      </div>
+
+      <div id="usahaMasterBarangPane" class="hidden">
+        <div class="toolbar">
+          <input id="mbSearch" class="input" type="text" placeholder="Cari ID, nama barang, SKU, atau supplier..." oninput="debounceFetch('masterBarang')">
+          <select id="mbTipe" class="select" onchange="fetchMasterBarang(1)">
+            <option value="Semua">Semua Program</option>
+            <option value="Toko Online Katar">Toko Online Katar</option>
+            <option value="Marketplace (Shopee/Tokopedia)">Marketplace (Shopee/Tokopedia)</option>
+            <option value="Affiliate Produk">Affiliate Produk</option>
+            <option value="UMKM Anggota">UMKM Anggota</option>
+          </select>
+          <select id="mbStatus" class="select" onchange="fetchMasterBarang(1)">
+            <option value="Semua">Semua Status</option>
+            <option value="Tersedia">Tersedia</option>
+            <option value="Habis">Habis</option>
+            <option value="Arsip">Arsip</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID, SKU &amp; Nama Barang</th>
+                <th>Program &amp; Supplier</th>
+                <th>Harga &amp; Modal</th>
+                <th>Stok &amp; Komisi</th>
+                <th>Status &amp; Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="masterBarangTableBody"></tbody>
+          </table>
+        </div>
+        <div id="masterBarangPagination" class="pagination"></div>
+      </div>
+
+      <div id="usahaMasterCustomerPane" class="hidden">
+        <div class="toolbar">
+          <input id="custSearch" class="input" type="text" placeholder="Cari ID, nama customer, No. HP, atau alamat..." oninput="debounceFetch('customer')">
+          <select id="custPlatform" class="select" onchange="fetchMasterCustomer(1)">
+            <option value="Semua">Semua Platform Asal</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Shopee">Shopee</option>
+            <option value="Tokopedia">Tokopedia</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Offline / Warga">Offline / Warga</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <select id="custStatus" class="select" onchange="fetchMasterCustomer(1)">
+            <option value="Semua">Semua Status</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID &amp; Nama Customer</th>
+                <th>Kontak &amp; Alamat</th>
+                <th>Platform Asal</th>
+                <th>Riwayat Order</th>
+                <th>Status &amp; Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="customerTableBody"></tbody>
+          </table>
+        </div>
+        <div id="customerPagination" class="pagination"></div>
+      </div>
+
+      <div id="usahaMasterSupplierPane" class="hidden">
+        <div class="toolbar">
+          <input id="supSearch" class="input" type="text" placeholder="Cari ID, nama supplier, PIC, atau No. HP..." oninput="debounceFetch('supplier')">
+          <select id="supKategori" class="select" onchange="fetchMasterSupplier(1)">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Kuliner">Kuliner</option>
+            <option value="Fashion">Fashion</option>
+            <option value="Skincare">Skincare</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Digital & Jasa">Digital &amp; Jasa</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <select id="supStatus" class="select" onchange="fetchMasterSupplier(1)">
+            <option value="Semua">Semua Status</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID &amp; Nama Supplier</th>
+                <th>PIC, Kontak &amp; Alamat</th>
+                <th>Kategori &amp; Link</th>
+                <th>Produk Terhubung</th>
+                <th>Status &amp; Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="supplierTableBody"></tbody>
+          </table>
+        </div>
+        <div id="supplierPagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: 3 PERINGKAT ANGGOTA ================= -->
+    <section id="view-peringkat" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Peringkat Anggota &amp; Rekap Medsos</h1>
+          <p class="section-subtitle">Apresiasi transparan untuk anggota terbaik, teraktif, dan penghasil profit tertinggi.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" onclick="navigateTo('poin')">Cara Dapat Poin</button>
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh Peringkat</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Kontribusi Profit per Platform Media Sosial &amp; Marketplace</span></div>
+        <div id="leaderboardPlatformGrid" class="cards-grid-3"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-ranktab="teraktif" onclick="switchRankTab('teraktif')">Keaktifan Terbanyak (Poin)</button>
+        <button class="tab-btn" data-ranktab="profitTertinggi" onclick="switchRankTab('profitTertinggi')">Pendapatan / Profit Terbanyak</button>
+        <button class="tab-btn" data-ranktab="terbaik" onclick="switchRankTab('terbaik')">Anggota Terbaik (Gabungan)</button>
+      </div>
+
+      <div id="leaderboardPodium" class="podium-stage">
+        <div class="empty-state" style="color:#CBD5E1;">Memuat podium leaderboard...</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Peringkat</th>
+              <th>Foto &amp; Nama Anggota</th>
+              <th>Lencana &amp; Medsos Andalan</th>
+              <th>Total Poin &amp; Konten/Tugas</th>
+              <th>Closing</th>
+              <th>Total Profit Bersih</th>
+            </tr>
+          </thead>
+          <tbody id="rankTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 5: IDE & VOTING ================= -->
+    <section id="view-ide" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Kotak Ide &amp; Voting Kegiatan</h1>
+          <p class="section-subtitle">Usulkan kegiatan seru dan pilih program favorit agar Karang Taruna makin diminati.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh</button>
+          <button id="btnSubmitIde" class="btn btn-gold hidden" onclick="openIdeModal()">+ Usul Ide Baru</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="ideSearch" class="input" type="text" placeholder="Cari ide kegiatan..." oninput="debounceFetch('ide')">
+        <select id="ideStatus" class="select" onchange="fetchIde(1)">
+          <option value="Semua">Semua Status</option>
+          <option value="Terbuka">Terbuka</option>
+          <option value="Disetujui Jadi Event">Disetujui Jadi Event</option>
+        </select>
+      </div>
+      <div id="ideListContainer" class="cards-grid-2"></div>
+      <div id="idePagination" class="pagination"></div>
+    </section>
+
+    <!-- ================= VIEW 6: TRANSPARANSI KAS, DONATUR/EVENT, WIRAUSAHA & ARISAN ================= -->
+    <section id="view-kas" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Kas Anggota, Donatur/Event, Wirausaha &amp; Arisan</h1>
+          <p class="section-subtitle">Kas masuk/keluar anggota, dana masuk donatur &amp; event, dana wirausaha anggota, dan arisan pemuda.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh</button>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('laporan')">Laporan PDF &amp; WA</button>
+          <button id="btnAddKas" class="btn btn-primary hidden" onclick="openKasModal()">+ Catat Kas</button>
+          <button id="btnAddDonaturEvent" class="btn btn-emerald hidden" onclick="openDonaturEventModal()">+ Dana Donatur / Event</button>
+          <button id="btnAddWirausahaKas" class="btn btn-gold hidden" onclick="openWirausahaKasModal()">+ Dana Wirausaha</button>
+          <button id="btnAddArisan" class="btn btn-gold hidden" onclick="openArisanModal()">+ Peserta Arisan</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-kastab="buku" onclick="switchKasTab('buku')">Buku Kas Masuk &amp; Keluar</button>
+        <button class="tab-btn" data-kastab="donatur" onclick="switchKasTab('donatur')">Dana Masuk Donatur &amp; Event</button>
+        <button class="tab-btn" data-kastab="wirausaha" onclick="switchKasTab('wirausaha')">Dana Wirausaha Anggota</button>
+        <button class="tab-btn" data-kastab="arisan" onclick="switchKasTab('arisan')">Arisan Karang Taruna</button>
+      </div>
+
+      <div id="kasBukuPane">
+        <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="metric-card"><div class="metric-label">Total Kas Masuk</div><div id="kasTotalMasuk" class="metric-value" style="color:var(--emerald);">-</div></div>
+          <div class="metric-card"><div class="metric-label">Total Kas Keluar</div><div id="kasTotalKeluar" class="metric-value" style="color:var(--danger);">-</div></div>
+          <div class="metric-card"><div class="metric-label">Saldo Akhir</div><div id="kasSaldoAkhir" class="metric-value">-</div></div>
+        </div>
+        <div class="toolbar">
+          <input id="kasSearch" class="input" type="text" placeholder="Cari nama anggota, keterangan, atau kategori kas..." oninput="debounceFetch('kas')">
+          <select id="kasTipe" class="select" onchange="fetchKas(1)">
+            <option value="Semua">Semua Tipe</option>
+            <option value="Masuk">Masuk</option>
+            <option value="Keluar">Keluar</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID &amp; Tanggal</th><th>Tipe &amp; Kategori</th><th>Keterangan</th><th>Nominal</th><th>Pencatat &amp; Aksi</th></tr></thead>
+            <tbody id="kasTableBody"></tbody>
+          </table>
+        </div>
+        <div id="kasPagination" class="pagination"></div>
+      </div>
+
+      <div id="kasDonaturPane" class="hidden">
+        <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="metric-card"><div class="metric-label">Dana Masuk Donatur</div><div id="donTotalDonatur" class="metric-value" style="color:var(--emerald);">-</div></div>
+          <div class="metric-card"><div class="metric-label">Dana Masuk Event</div><div id="donTotalEvent" class="metric-value" style="color:var(--navy);">-</div></div>
+          <div class="metric-card"><div class="metric-label">Total Donatur &amp; Event</div><div id="donTotalGabungan" class="metric-value" style="color:var(--gold-dark);">-</div></div>
+        </div>
+        <div class="toolbar">
+          <input id="donSearch" class="input" type="text" placeholder="Cari nama donatur atau nama event..." oninput="renderDonaturEventPane()">
+          <select id="donFilterKat" class="select" onchange="renderDonaturEventPane()">
+            <option value="Semua">Semua Sumber (Donatur &amp; Event)</option>
+            <option value="Donatur">Donatur / Sponsor</option>
+            <option value="Pemasukan Event">Pemasukan Event</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID &amp; Tanggal</th><th>Sumber Dana</th><th>Nama Donatur / Detail Event</th><th>Nominal</th><th>Pencatat &amp; Aksi</th></tr></thead>
+            <tbody id="donaturTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="kasWirausahaPane" class="hidden">
+        <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="metric-card"><div class="metric-label">Total Dana Wirausaha Masuk</div><div id="wiraTotalMasuk" class="metric-value" style="color:var(--emerald);">-</div></div>
+          <div class="metric-card"><div class="metric-label">Jumlah Setoran Tercatat</div><div id="wiraTotalCount" class="metric-value">-</div></div>
+          <div class="metric-card"><div class="metric-label">Anggota Berkontribusi</div><div id="wiraMemberCount" class="metric-value" style="color:var(--gold-dark);">-</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Rekap Kontribusi Kas Wirausaha per Anggota</span></div>
+          <div id="wiraMemberCards" class="cards-grid-3"></div>
+        </div>
+        <div class="toolbar">
+          <input id="wiraSearch" class="input" type="text" placeholder="Cari nama anggota atau keterangan wirausaha..." oninput="renderWirausahaKasPane()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID &amp; Tanggal</th><th>Kategori Wirausaha</th><th>Keterangan &amp; Anggota</th><th>Nominal Masuk Kas</th><th>Pencatat &amp; Aksi</th></tr></thead>
+            <tbody id="wirausahaTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="kasArisanPane" class="hidden">
+        <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="metric-card"><div class="metric-label">Dana Arisan Terkumpul (Lunas)</div><div id="arsPoolLunas" class="metric-value" style="color:var(--emerald);">-</div></div>
+          <div class="metric-card"><div class="metric-label">Jumlah Peserta</div><div id="arsPesertaCount" class="metric-value">-</div></div>
+          <div class="metric-card"><div class="metric-label">Sudah Menang</div><div id="arsMenangCount" class="metric-value" style="color:var(--gold-dark);">-</div></div>
+        </div>
+        <div class="toolbar">
+          <input id="arsSearch" class="input" type="text" placeholder="Cari nama peserta arisan..." oninput="debounceFetch('arisan')">
+          <select id="arsPeriode" class="select" onchange="fetchArisan(1)">
+            <option value="Semua">Semua Periode</option>
+          </select>
+          <button id="btnKocokArisan" class="btn btn-gold hidden" onclick="doDrawArisan()">Kocok Pemenang Periode Ini</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID &amp; Periode</th><th>Peserta</th><th>Nominal Iuran</th><th>Status Bayar</th><th>Status Menang &amp; Aksi</th></tr></thead>
+            <tbody id="arisanTableBody"></tbody>
+          </table>
+        </div>
+        <div id="arisanPagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 6B: SETOR KONTEN VIDEO & TUGAS KARANG TARUNA ================= -->
+    <section id="view-konten" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Setor Konten Video &amp; Tugas Karang Taruna</h1>
+          <p class="section-subtitle">Setor link video Affiliate/Content Creator &amp; selesaikan tugas organisasi untuk panen poin.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh</button>
+          <button class="btn btn-gold" onclick="openKontenModal()">+ Setor Video Konten</button>
+          <button id="btnAddTugas" class="btn btn-primary hidden" onclick="openTugasModal()">+ Buat Tugas Baru</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-kontentab="video" onclick="switchKontenTab('video')">Setor Konten Video (<span id="myKontenCount">0</span> Disetujui)</button>
+        <button class="tab-btn" data-kontentab="tugas" onclick="switchKontenTab('tugas')">Tugas Karang Taruna (<span id="myTugasCount">0</span> Selesai)</button>
+      </div>
+
+      <div id="kontenVideoPane">
+        <div class="toolbar">
+          <input id="kntSearch" class="input" type="text" placeholder="Cari judul video atau nama anggota..." oninput="debounceFetch('konten')">
+          <select id="kntPlatform" class="select" onchange="fetchKonten(1)">
+            <option value="Semua">Semua Platform</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Instagram">Instagram</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Shopee">Shopee Video</option>
+          </select>
+          <select id="kntStatus" class="select" onchange="fetchKonten(1)">
+            <option value="Semua">Semua Status</option>
+            <option value="Menunggu ACC">Menunggu ACC</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID &amp; Tanggal</th><th>Anggota &amp; Platform</th><th>Judul &amp; Link Video</th><th>Poin</th><th>Status &amp; Aksi</th></tr></thead>
+            <tbody id="kontenTableBody"></tbody>
+          </table>
+        </div>
+        <div id="kontenPagination" class="pagination"></div>
+      </div>
+
+      <div id="kontenTugasPane" class="hidden">
+        <div id="adminPendingTugasBox" class="card hidden" style="border-left:4px solid var(--gold);">
+          <div class="card-title"><span>Antrean Verifikasi Tugas Anggota (Menunggu ACC)</span></div>
+          <div id="adminPendingTugasList"></div>
+        </div>
+        <div class="toolbar">
+          <input id="tgsSearch" class="input" type="text" placeholder="Cari tugas Karang Taruna..." oninput="debounceFetch('tugas')">
+          <select id="tgsStatus" class="select" onchange="fetchTugas(1)">
+            <option value="Semua">Semua Status</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+        <div id="tugasListContainer" class="cards-grid-2"></div>
+        <div id="tugasPagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 6C: PANDUAN SISTEM POIN & RIWAYAT POIN ================= -->
+    <section id="view-poin" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Panduan Perhitungan Poin &amp; Riwayat Saya</h1>
+          <p class="section-subtitle">Penjelasan transparan cara mendapatkan poin keaktifan, lencana, dan skor peringkat terbaik.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh</button>
+      </div>
+      <div id="poinGuideContainer">
+        <div class="empty-state">Memuat panduan &amp; riwayat poin...</div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 6D: LAPORAN PDF RESMI & SHARE WA ================= -->
+    <section id="view-laporan" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Laporan Resmi (PDF &amp; Share WhatsApp)</h1>
+          <p class="section-subtitle">Rekap keuangan masuk/keluar, kegiatan, serta penghasilan affiliate &amp; usaha per anggota.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnDownloadPdf" class="btn btn-primary" onclick="downloadReportPdf()">Download PDF Resmi</button>
+          <button class="btn btn-emerald" onclick="shareReportWhatsApp()">Share Ringkasan via WA</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:0;">
+          <select id="repJenis" class="select" onchange="fetchReportPreview()">
+            <option value="lengkap">Laporan Lengkap (Keuangan + Kegiatan + Penghasilan)</option>
+            <option value="keuangan">Khusus Keuangan, Kas Masuk/Keluar &amp; Arisan</option>
+            <option value="kegiatan">Khusus Kegiatan, Event &amp; Keaktifan</option>
+            <option value="penghasilan">Khusus Penghasilan Affiliate, Toko, AdSense &amp; Creator</option>
+          </select>
+          <input id="repBulan" class="input" type="month" style="max-width:170px;" onchange="fetchReportPreview()">
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('repBulan').value='';fetchReportPreview();">Semua Bulan</button>
+          <select id="repAnggota" class="select" onchange="fetchReportPreview()">
+            <option value="SEMUA">Semua Anggota</option>
+          </select>
+          <button class="btn btn-gold btn-sm" onclick="fetchReportPreview()">Tampilkan Pratinjau</button>
+        </div>
+      </div>
+
+      <div id="reportPreviewContainer">
+        <div class="empty-state">Memuat pratinjau laporan...</div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 7: KELOLA ANGGOTA (ADMIN) ================= -->
+    <section id="view-anggota" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Kelola Anggota &amp; Hak Akses Admin</h1>
+          <p class="section-subtitle">Tambah, edit, ACC pendaftar baru, hapus anggota, dan atur peran Admin/Pengurus/Anggota.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh</button>
+          <button class="btn btn-danger btn-sm" onclick="doResetAllPoints()">Reset Semua Poin</button>
+          <button class="btn btn-primary" onclick="openAnggotaModal()">+ Tambah Anggota</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="agtSearch" class="input" type="text" placeholder="Cari nama, ID, atau No. HP..." oninput="debounceFetch('anggota')">
+        <select id="agtStatus" class="select" onchange="fetchAnggota(1)">
+          <option value="Semua">Semua Status</option>
+          <option value="Menunggu ACC">Menunggu ACC</option>
+          <option value="Aktif">Aktif</option>
+          <option value="Nonaktif">Nonaktif</option>
+          <option value="Ditolak">Ditolak</option>
+        </select>
+        <select id="agtPeran" class="select" onchange="fetchAnggota(1)">
+          <option value="Semua">Semua Peran</option>
+          <option value="Admin">Admin</option>
+          <option value="Pengurus">Pengurus</option>
+          <option value="Anggota">Anggota</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID &amp; Nama</th><th>No. HP</th><th>Peran &amp; Jabatan</th><th>Poin &amp; Status</th><th>Aksi</th></tr></thead>
+          <tbody id="anggotaTableBody"></tbody>
+        </table>
+      </div>
+      <div id="anggotaPagination" class="pagination"></div>
+    </section>
+
+    <!-- ================= VIEW 8: PENGATURAN ORGANISASI (PENGURUS) ================= -->
+    <section id="view-pengaturan" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Pengaturan Organisasi</h1>
+          <p class="section-subtitle">Sesuaikan nama Karang Taruna, wilayah, WhatsApp admin, dan bobot poin.</p>
+        </div>
+      </div>
+      <div class="card" style="max-width:640px;">
+        <div class="form-group">
+          <label class="form-label">Nama Organisasi</label>
+          <input id="setNamaOrg" class="input" type="text">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Wilayah / RT RW</label>
+            <input id="setWilayah" class="input" type="text">
+          </div>
+          <div class="form-group">
+            <label class="form-label">No. WhatsApp Admin (format 628...)</label>
+            <input id="setNoWa" class="input" type="text">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL Logo Kustom (Kosongkan untuk tetap memakai Logo Resmi Tersemat)</label>
+          <input id="setLogoUrl" class="input" type="text" placeholder="Biarkan kosong untuk logo bawaan Kavling Permata Bunda">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Poin Transaksi Usaha Disetujui</label>
+            <input id="setPoinTrx" class="input" type="number" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Poin Setor Konten Video</label>
+            <input id="setPoinKonten" class="input" type="number" min="0">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Poin Usul Ide</label>
+            <input id="setPoinIde" class="input" type="number" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Poin Vote Ide</label>
+            <input id="setPoinVote" class="input" type="number" min="0">
+          </div>
+        </div>
+        <div style="margin:12px 0 8px;font-size:13px;font-weight:800;color:var(--navy);">Link Media Sosial &amp; Toko Resmi Karang Taruna</div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Link TikTok</label><input id="setLinkTiktok" class="input" type="text"></div>
+          <div class="form-group"><label class="form-label">Link Instagram</label><input id="setLinkIg" class="input" type="text"></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Link YouTube</label><input id="setLinkYt" class="input" type="text"></div>
+          <div class="form-group"><label class="form-label">Link Facebook</label><input id="setLinkFb" class="input" type="text"></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Link Toko Shopee</label><input id="setLinkShopee" class="input" type="text"></div>
+          <div class="form-group"><label class="form-label">Link Toko Tokopedia</label><input id="setLinkTokopedia" class="input" type="text"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pengumuman / Agenda Penting (Tampil di Notifikasi Beranda)</label>
+          <textarea id="setAgendaPenting" class="textarea" rows="2" placeholder="Contoh: Rapat persiapan Bazar RT 15 hari Minggu jam 19:30 WIB di Balai Warga"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="submitPengaturan()">Simpan Pengaturan</button>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 8B: BACKUP, RESTORE HARIAN & KEAMANAN (ADMIN) ================= -->
+    <section id="view-backup" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Backup, Restore Otomatis &amp; Keamanan Web</h1>
+          <p class="section-subtitle">Jadwal backup otomatis setiap hari ke Google Drive, pemulihan data aman, dan log audit keamanan.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh</button>
+          <button id="btnManualBackupNow" class="btn btn-primary" onclick="doManualBackupNow()">+ Backup Sekarang ke Drive</button>
+          <button id="btnDownloadLocalBackup" class="btn btn-gold" onclick="doDownloadBackupFile('')">Download Backup (.json)</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-backuptab="backup" onclick="switchBackupTab('backup')">Backup &amp; Restore Harian</button>
+        <button class="tab-btn" data-backuptab="keamanan" onclick="switchBackupTab('keamanan')">Log Audit Keamanan</button>
+      </div>
+
+      <div id="backupMainPane">
+        <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="metric-card">
+            <div class="metric-label">Backup Otomatis Harian</div>
+            <div id="bkStatusVal" class="metric-value">-</div>
+            <div id="bkScheduleSub" class="metric-sub">Memuat status jadwal...</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Backup Terakhir</div>
+            <div id="bkLastRunVal" class="metric-value" style="font-size:16px;">-</div>
+            <div id="bkFolderSub" class="metric-sub">Folder Google Drive</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Arsip di Google Drive</div>
+            <div id="bkFileCountVal" class="metric-value">-</div>
+            <div id="bkRetentionSub" class="metric-sub">Retensi otomatis aktif</div>
+          </div>
+        </div>
+
+        <div id="bkDriveErrorBox" class="card hidden" style="border-left:4px solid var(--danger);background:var(--danger-soft);">
+          <div style="font-size:13px;font-weight:700;color:var(--danger);margin-bottom:4px;">Perhatian Akses Google Drive / Trigger</div>
+          <div id="bkDriveErrorMsg" style="font-size:12px;color:var(--text);"></div>
+        </div>
+
+        <div class="cards-grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>Pengaturan Jadwal Backup Otomatis Setiap Hari</span>
+              <span class="badge badge-navy">Google Apps Script Trigger</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Aktifkan Backup Otomatis Harian</label>
+              <select id="bkAutoEnabled" class="select">
+                <option value="YA">AKTIF — Backup Otomatis Setiap Hari</option>
+                <option value="TIDAK">NONAKTIF — Manual Saja</option>
+              </select>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Jam Eksekusi Harian (WIB)</label>
+                <select id="bkHour" class="select">
+                  <option value="0">00:00 WIB</option>
+                  <option value="1">01:00 WIB</option>
+                  <option value="2">02:00 WIB (Rekomendasi)</option>
+                  <option value="3">03:00 WIB</option>
+                  <option value="4">04:00 WIB</option>
+                  <option value="5">05:00 WIB</option>
+                  <option value="12">12:00 WIB</option>
+                  <option value="18">18:00 WIB</option>
+                  <option value="21">21:00 WIB</option>
+                  <option value="22">22:00 WIB</option>
+                  <option value="23">23:00 WIB</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Batas Simpan File (Retensi)</label>
+                <input id="bkRetention" class="input" type="number" min="3" max="90" value="30">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnSaveBackupCfg" class="btn btn-primary" onclick="submitBackupConfig()">Simpan Jadwal Otomatis</button>
+              <a id="bkOpenDriveLink" class="btn btn-outline hidden" target="_blank" rel="noopener noreferrer" href="#">Buka Folder Drive</a>
+            </div>
+          </div>
+
+          <div class="card" style="border-top:3px solid var(--gold);">
+            <div class="card-title">
+              <span>Restore dari File Backup Lokal (.json)</span>
+              <span class="badge badge-gold">Proteksi PIN Admin</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+              Unggah file arsip <code>.json</code> hasil backup resmi Portal Karang Taruna. Sebelum memulihkan data, sistem otomatis membuat <strong>Snapshot Darurat</strong> kondisi saat ini ke Google Drive.
+            </p>
+            <div class="form-group">
+              <label class="form-label">Pilih File Backup (.json)</label>
+              <input id="bkUploadFile" class="input" type="file" accept=".json,application/json">
+            </div>
+            <button id="btnRestoreUpload" class="btn btn-danger" onclick="startRestoreFromUpload()">Pulihkan (Restore) dari File Ini</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Riwayat File Backup di Google Drive</span>
+            <span class="badge badge-emerald">Terverifikasi Checksum SHA-256</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama File Arsip</th>
+                  <th>Waktu Dibuat (WIB)</th>
+                  <th>Ukuran</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="backupFilesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="backupSecurityPane" class="hidden">
+        <div class="card" style="border-left:4px solid var(--emerald);">
+          <div class="card-title">
+            <span>Lapisan Keamanan Aktif (Portal v2.0 Security Shield)</span>
+            <span class="badge badge-emerald">Aktif &amp; Terlindungi</span>
+          </div>
+          <div class="sec-shield-grid">
+            <div class="sec-shield-item"><strong>Enkripsi PIN SHA-256 + Salt</strong><span>PIN tidak disimpan polos di database (migrasi otomatis saat login).</span></div>
+            <div class="sec-shield-item"><strong>Session Token Acak (6 Jam)</strong><span>Browser tidak menyimpan PIN mentah; token langsung dicabut saat Keluar.</span></div>
+            <div class="sec-shield-item"><strong>Anti Brute-Force Login</strong><span>Blokir otomatis 15 menit setelah 5x percobaan PIN salah berturut-turut.</span></div>
+            <div class="sec-shield-item"><strong>Anti-Formula &amp; Anti-XSS</strong><span>Sanitasi karakter rumus berbahaya Google Sheets &amp; escaping HTML ketat.</span></div>
+            <div class="sec-shield-item"><strong>Filter Link Berbahaya</strong><span>Blokir otomatis protokol terlarang (javascript:/data:) &amp; ekstensi .exe/.apk/.bat.</span></div>
+            <div class="sec-shield-item"><strong>Auto-Logout Idle 30 Menit</strong><span>Mengunci sesi otomatis jika layar tidak digunakan selama 30 menit.</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Log Audit Aktivitas Keamanan (60 Terbaru)</span>
+            <button class="btn btn-outline btn-sm" onclick="fetchBackupAndSecurity()">Segarkan Log</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID &amp; Waktu</th>
+                  <th>Pengguna</th>
+                  <th>Aksi &amp; Level</th>
+                  <th>Detail Kejadian</th>
+                </tr>
+              </thead>
+              <tbody id="securityLogsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 8C: LOG AKTIVITAS, PERUBAHAN ANGGOTA & LOGIN/LOGOUT (KHUSUS ADMIN) ================= -->
+    <section id="view-aktivitas" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Log Aktivitas, Perubahan Anggota &amp; Login/Logout</h1>
+          <p class="section-subtitle">Pantauan khusus Admin atas aktivitas harian, diff perubahan data anggota, riwayat masuk/keluar perangkat, &amp; auto-delete hemat memori.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="refreshCurrentView()">Refresh</button>
+          <button class="btn btn-danger btn-sm" onclick="openManualCleanupActivityModal()">Bersihkan Log Manual</button>
+        </div>
+      </div>
+
+      <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="metric-card">
+          <div class="metric-label">Total Log Tersimpan</div>
+          <div id="actTotalVal" class="metric-value">-</div>
+          <div id="actRetentionSub" class="metric-sub">Batas auto-delete aktif</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Aktivitas Hari Ini</div>
+          <div id="actTodayVal" class="metric-value" style="color:var(--emerald);">-</div>
+          <div id="actTodayLoginSub" class="metric-sub">Login/Logout hari ini: -</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Perubahan Data Anggota</div>
+          <div id="actMemberChangeVal" class="metric-value" style="color:var(--gold-dark);">-</div>
+          <div class="metric-sub">Profil, peran, status, &amp; poin</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px 14px;border-left:4px solid var(--navy);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--navy);">Pengaturan Auto-Delete Log (Hemat Memori Sheets)</div>
+            <div style="font-size:11px;color:var(--text-muted);">Berjalan otomatis tiap hari sesudah Backup Harian ke Google Drive agar jejak lama tetap terarsip aman.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <select id="actRetDays" class="select" style="width:auto;min-width:140px;">
+              <option value="30">Hapus &gt; 30 Hari</option>
+              <option value="60">Hapus &gt; 60 Hari</option>
+              <option value="90" selected>Hapus &gt; 90 Hari</option>
+              <option value="180">Hapus &gt; 180 Hari</option>
+              <option value="365">Hapus &gt; 365 Hari</option>
+            </select>
+            <select id="actRetMaxRows" class="select" style="width:auto;min-width:145px;">
+              <option value="500">Maks 500 Baris</option>
+              <option value="1000">Maks 1.000 Baris</option>
+              <option value="2000" selected>Maks 2.000 Baris</option>
+              <option value="5000">Maks 5.000 Baris</option>
+            </select>
+            <button id="btnSaveActRetention" class="btn btn-primary btn-sm" onclick="submitActivityRetention()">Simpan Auto-Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-acttab="semua" onclick="switchAktivitasTab('semua')">Semua Aktivitas</button>
+        <button class="tab-btn" data-acttab="perubahan" onclick="switchAktivitasTab('perubahan')">Perubahan Data Anggota</button>
+        <button class="tab-btn" data-acttab="login" onclick="switchAktivitasTab('login')">Riwayat Login &amp; Logout</button>
+      </div>
+
+      <div class="toolbar">
+        <input id="actSearch" class="input" type="text" placeholder="Cari pelaku, target, perangkat, atau detail perubahan..." oninput="debounceFetch('aktivitas')">
+        <select id="actModul" class="select" onchange="fetchAktivitas(1)">
+          <option value="Semua">Semua Modul</option>
+          <option value="Login & Logout">Login &amp; Logout</option>
+          <option value="Perubahan Anggota">Perubahan Anggota</option>
+          <option value="Event & Absensi">Event &amp; Absensi</option>
+          <option value="Usaha & Affiliate">Usaha &amp; Affiliate</option>
+          <option value="Master Data">Master Data</option>
+          <option value="Kas & Arisan">Kas &amp; Arisan</option>
+          <option value="Konten & Tugas">Konten &amp; Tugas</option>
+          <option value="Ide & Voting">Ide &amp; Voting</option>
+          <option value="Pengaturan & Sistem">Pengaturan &amp; Sistem</option>
+        </select>
+        <select id="actAnggota" class="select" onchange="fetchAktivitas(1)">
+          <option value="SEMUA">Semua Anggota</option>
+        </select>
+        <input id="actBulan" class="input" type="month" style="max-width:165px;" onchange="fetchAktivitas(1)">
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('actBulan').value='';fetchAktivitas(1);">Semua Bulan</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID &amp; Waktu (WIB)</th>
+              <th>Pelaku</th>
+              <th>Modul &amp; Aksi</th>
+              <th>Target</th>
+              <th>Detail Aktivitas / Perubahan &amp; Perangkat</th>
+            </tr>
+          </thead>
+          <tbody id="aktivitasTableBody"></tbody>
+        </table>
+      </div>
+      <div id="aktivitasPagination" class="pagination"></div>
+    </section>
+
+    <!-- ================= VIEW 9: ABOUT US ================= -->
+    <section id="view-about" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">About Us</h1>
+          <p class="section-subtitle">Informasi pengembang dan hak cipta Portal Karang Taruna Kavling Permata Bunda RT 15 RW 25.</p>
+        </div>
+      </div>
+      <div class="card" style="max-width:640px;border-top:4px solid var(--gold);">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+          <img id="aboutLogo" class="brand-logo" style="width:64px;height:64px;" alt="Logo Karang Taruna">
+          <div>
+            <div style="font-size:18px;font-weight:800;color:var(--navy);">Portal Karang Taruna Kavling Permata Bunda</div>
+            <div style="font-size:13px;color:var(--text-muted);">RT 15 RW 25 &bull; Sistem Manajemen Organisasi, Event, Affiliator, Kas &amp; Prestasi Pemuda</div>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--text);line-height:1.7;margin-bottom:14px;">
+          Aplikasi ini dibangun untuk mendukung digitalisasi kegiatan kepemudaan, transparansi keuangan (Kas, Donatur, Arisan, dan Wirausaha), pelaporan PDF/WhatsApp otomatis, serta pemberdayaan ekonomi kreatif anggota melalui Toko Online, Marketplace, YouTube AdSense, dan Affiliator Multi-Medsos.
+        </p>
+        <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:14px;font-weight:800;color:var(--navy);">Copyright &copy; Syalala Studio - Byga15 Creative</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">All Rights Reserved &bull; Versi Portal 2.1</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer style="text-align:center;padding:18px 14px 28px;font-size:12px;color:var(--text-light);">
+    Copyright &copy; <strong>Syalala Studio - Byga15 Creative</strong> &bull; <a href="#" onclick="navigateTo('about');return false;" style="color:var(--navy);font-weight:700;">About Us</a>
+  </footer>
+
+  </div><!-- /#appShell -->
+
+  <!-- ================= MODAL FORM DINAMIS ================= -->
+  <div id="modalForm" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modalFormTitle" class="modal-title">Formulir</span>
+        <button class="btn-close" onclick="closeModal('modalForm')">X</button>
+      </div>
+      <div id="modalFormBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL CROP FOTO PROFIL ================= -->
+  <div id="modalCropFoto" class="modal-backdrop" style="z-index:2500;">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <span class="modal-title">Crop &amp; Atur Ukuran Foto Profil</span>
+        <button class="btn-close" onclick="cancelCropPhoto()">X</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;text-align:center;">
+        Geser foto di dalam kotak atau atur Zoom agar wajah pas di lingkaran emas.
+      </p>
+      <div id="cropStage" class="crop-stage">
+        <canvas id="cropCanvas" class="crop-canvas" width="260" height="260"></canvas>
+        <div class="crop-circle-guide"></div>
+      </div>
+      <div class="crop-controls">
+        <div class="crop-range-row">
+          <label for="cropZoom">Zoom</label>
+          <input id="cropZoom" type="range" min="1" max="3" step="0.05" value="1" oninput="updateCropSliders()">
+          <span id="cropZoomVal" style="width:38px;text-align:right;">1.0x</span>
+        </div>
+        <div class="crop-range-row">
+          <label for="cropPosX">Geser Kiri/Kanan</label>
+          <input id="cropPosX" type="range" min="-150" max="150" step="1" value="0" oninput="updateCropFromOffsetSliders()">
+        </div>
+        <div class="crop-range-row">
+          <label for="cropPosY">Geser Atas/Bawah</label>
+          <input id="cropPosY" type="range" min="-150" max="150" step="1" value="0" oninput="updateCropFromOffsetSliders()">
+        </div>
+        <div class="crop-range-row">
+          <label for="cropOutputSize">Ukuran</label>
+          <select id="cropOutputSize" class="select" style="padding:5px 8px;font-size:12px;" onchange="renderCropCanvas()">
+            <option value="128">128x128 px (Hemat Memori)</option>
+            <option value="160" selected>160x160 px (Standar Profil)</option>
+            <option value="220">220x220 px (Tajam &amp; Ringan)</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);">
+          <span id="cropSizeInfo">Estimasi ukuran: -</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetCropPosition()">Reset Posisi</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="cancelCropPhoto()">Batal</button>
+        <button type="button" class="btn btn-primary" style="flex:2;" onclick="confirmCropPhoto()">Potong &amp; Pakai Foto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL KONFIRMASI / INPUT KUSTOM (ANTI-ALERT BROWSER) ================= -->
+  <div id="modalConfirm" class="modal-backdrop" style="z-index:2600;">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <span id="modalConfirmTitle" class="modal-title">Konfirmasi</span>
+        <button class="btn-close" onclick="closeConfirmDialog(false)">X</button>
+      </div>
+      <div id="modalConfirmMsg" style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:14px;"></div>
+      <div id="modalConfirmInputWrap" class="form-group hidden">
+        <label id="modalConfirmInputLabel" class="form-label">Masukkan Input</label>
+        <input id="modalConfirmInput" class="input" type="text" placeholder="">
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeConfirmDialog(false)">Batal</button>
+        <button id="modalConfirmOkBtn" type="button" class="btn btn-danger" onclick="closeConfirmDialog(true)">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <?!= include('js'); ?>
+</body>
+</html>
+
