@@ -93,13 +93,14 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
 ================================================================================
 
 ## 1. Status Arsitektur & Lingkungan Aktif Saat Ini
-- **Status:** Portal Karang Taruna Kavling Permata Bunda **Versi Portal 2.1**, arsitektur **Modular Google Apps Script (5 file)** dengan **18 tab sheet Google Sheets** (bebas underscore).
+- **Status:** Portal Karang Taruna Kavling Permata Bunda **Versi Portal 2.1 (Hybrid Vercel + Google Apps Script)** dengan **18 tab sheet Google Sheets** (bebas underscore).
+- **Repositori GitHub:** `https://github.com/syalalastudio/kartarperbun` (branch `main`).
+- **Hosting Frontend & Proxy API (Vercel):** `https://kartarperbun.vercel.app` (Project ID `prj_revVgknmnbAz5YKMyRNUw2ZIjy43`, Node.js 26.x, build `node build.js` -> `public/index.html`, proxy serverless `/api/rpc.js` membaca Environment Variable `GAS_WEBAPP_URL`).
 - **Berkas Aktif:**
   - `setup.gs` (298 baris) — Schema & Safe Migration 18 sheet + sinkronisasi kunci pengaturan baru (Backup & Retensi Log) tanpa menimpa nilai lama + `SpreadsheetApp.flush()`.
-  - `code.gs` (5.092 baris) — Backend API 11 modul, Index-Based Column Mapping (`COL`), `getDisplayValues()` + `toNum_()` tangguh, `LockService` + `SpreadsheetApp.flush()`, Modul Keamanan v2.0, Master Customer/Supplier/Barang, Hapus + Auto-Rollback, Backup/Restore Harian (`DriveApp` + `ScriptApp`), serta Log Aktivitas, Diff Perubahan Anggota, Login/Logout (+ Info Perangkat) & Retensi Auto/Manual Delete (Khusus Admin).
-  - `index.html` (1.377 baris) — SPA Markup, 5 tab terpadu di `view-usaha`, halaman Admin `view-backup` (Backup/Restore + Log Keamanan), halaman Admin `view-aktivitas` (Log Aktivitas, Perubahan Anggota & Riwayat Login/Logout), Modal Form Dinamis, Modal Crop Foto, Modal Konfirmasi Kustom (`modalConfirm`), dan Toast.
-  - `css.html` (1.253 baris) — Styling tema Navy-Gold-Emerald responsif + grid lapisan keamanan.
-  - `js.html` (5.242 baris) — Logic Frontend, Deteksi Info Perangkat, Session Token Auth + Idle Auto-Logout 30 menit, Guard Admin ketat, Safe Preview Mode, Cache In-Memory, 0 dialog `alert`/`confirm`/`prompt` bawaan browser, CRUD Master Data, Backup/Restore, & Log Aktivitas UI.
+  - `code.gs` (5.202 baris) — Backend API 11 modul + jembatan Hybrid `doPost(e)` ber-allowlist (`getAllowedApiMap_`), Index-Based Column Mapping (`COL`), `getDisplayValues()` + `toNum_()` tangguh, `LockService` + `SpreadsheetApp.flush()`, Modul Keamanan v2.0, Master Customer/Supplier/Barang, Hapus + Auto-Rollback, Backup/Restore Harian (`DriveApp` + `ScriptApp`), serta Log Aktivitas, Diff Perubahan Anggota, Login/Logout (+ Info Perangkat) & Retensi Auto/Manual Delete (Khusus Admin).
+  - `index.html` (1.377 baris), `css.html` (1.253 baris), `js.html` (5.281 baris) — Single Source of Truth UI untuk GAS maupun Vercel (dual-mode `callServer()`: otomatis pilih `google.script.run` di GAS atau `POST /api/rpc` di Vercel).
+  - `build.js`, `api/rpc.js`, `package.json`, `vercel.json` — Pipeline build statis + Serverless Proxy + HTTP Security Headers untuk Vercel.
 
 ## 2. Skema Kolom Database Terkini (Index-Based 0-Based `COL` — 18 Sheet)
 | Nama Sheet | Indeks Kolom (`0` s.d. akhir) |
@@ -149,6 +150,10 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - Donatur & Event (`Masuk` kategori `Donatur`/`Donasi`/`Pemasukan Event`), Wirausaha Anggota (`Masuk` kategori `Wirausaha Anggota`/`Profit Usaha & Affiliate`), Iuran bulan berjalan (`Masuk` kategori diawali `iuran`).
 
 ## 4. Log Pembaruan Resmi
+- **2026-12-08 — Hybrid Deployment GitHub + Vercel (`https://kartarperbun.vercel.app`):**
+  - Menambahkan `doPost(e)` ber-allowlist di `code.gs` & dual-mode `callServer()` di `js.html` agar 100% kompatibel berjalan native di Google Apps Script maupun di domain Vercel tanpa banner Google.
+  - Menambahkan `build.js`, `api/rpc.js` (Serverless Proxy via `GAS_WEBAPP_URL`), `package.json` (Node 26.x), `vercel.json` (security headers), & `.gitignore`.
+  - Push penuh ke GitHub `https://github.com/syalalastudio/kartarperbun` dan deploy produksi ke `https://kartarperbun.vercel.app`.
 - **2026-12-08 — Portal v2.1 (Menu Log Aktivitas, Perubahan Anggota, Login/Logout + Perangkat & Auto/Manual Delete):**
   - Menambahkan sheet `LogAktivitas` (9 kolom, ID `ACT-YYYYMM-XXX`, masuk cakupan Backup/Restore).
   - Menambahkan pencatatan otomatis lintas-modul termasuk **Diff Perubahan Data Anggota (Sebelum -> Sesudah)** serta **Riwayat Login & Logout** dengan nama lengkap asli anggota dan **Info Perangkat** (HP Android / iPhone / PC + Browser).
